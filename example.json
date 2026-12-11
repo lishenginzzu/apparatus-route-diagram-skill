@@ -1,0 +1,86 @@
+{
+  "title": "Synthetic Catalytic Flow Setup (Demo)",
+  "diagram_type": "apparatus",
+  "nodes": [
+    {
+      "id": "feed",
+      "label": "Gas Feed & MFC",
+      "group": "Supply",
+      "shape": "capsule",
+      "order": 1,
+      "source": "Synthetic demo, section 1"
+    },
+    {
+      "id": "reactor",
+      "label": "Fixed-Bed Reactor (350 C)",
+      "group": "Reaction",
+      "shape": "rounded",
+      "order": 2,
+      "source": "Synthetic demo, section 2"
+    },
+    {
+      "id": "controller",
+      "label": "PID Temp Controller",
+      "group": "Control",
+      "shape": "box",
+      "order": 2,
+      "source": "Synthetic demo, section 2"
+    },
+    {
+      "id": "separator",
+      "label": "Condenser & Separator",
+      "group": "Separation",
+      "shape": "rounded",
+      "order": 3,
+      "source": "Synthetic demo, section 3"
+    },
+    {
+      "id": "gc",
+      "label": "Online GC Analyzer",
+      "group": "Analysis",
+      "shape": "box",
+      "order": 4,
+      "source": "Synthetic demo, section 4"
+    }
+  ],
+  "edges": [
+    {
+      "from": "feed",
+      "to": "reactor",
+      "kind": "material",
+      "label": "Syngas",
+      "source": "Synthetic demo, step 1"
+    },
+    {
+      "from": "controller",
+      "to": "reactor",
+      "kind": "control",
+      "label": "Heater power",
+      "source": "Synthetic demo, step 2"
+    },
+    {
+      "from": "reactor",
+      "to": "separator",
+      "kind": "material",
+      "label": "Effluent",
+      "source": "Synthetic demo, step 3"
+    },
+    {
+      "from": "separator",
+      "to": "feed",
+      "kind": "recycle",
+      "label": "Unreacted gas",
+      "source": "Synthetic demo, step 3b"
+    },
+    {
+      "from": "separator",
+      "to": "gc",
+      "kind": "data",
+      "label": "Gas sample",
+      "source": "Synthetic demo, step 4"
+    }
+  ],
+  "uncertainties": [
+    "Synthetic demo: exact tubing diameter not specified."
+  ]
+}
