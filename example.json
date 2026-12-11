@@ -1,107 +1,16 @@
 {
-  "title": "Synthetic Catalytic Flow Setup (Demo)",
-  "diagram_type": "apparatus",
+  "title": "Synthetic Technical Route (Demo)",
   "nodes": [
-    {
-      "id": "feed",
-      "step": "1",
-      "label": "Gas Feed & MFC",
-      "group": "Supply & Control",
-      "shape": "capsule",
-      "order": 1,
-      "ports": ["out_gas", "in_recycle"],
-      "source": "Synthetic demo, section 1"
-    },
-    {
-      "id": "controller",
-      "step": "1b",
-      "label": "PID Temp Controller",
-      "group": "Supply & Control",
-      "shape": "box",
-      "order": 2,
-      "ports": ["power_out"],
-      "source": "Synthetic demo, section 2"
-    },
-    {
-      "id": "reactor",
-      "step": "2",
-      "label": "Fixed-Bed Reactor (350 C)",
-      "group": "Reaction",
-      "shape": "rounded",
-      "order": 1,
-      "ports": ["inlet", "heater", "outlet"],
-      "source": "Synthetic demo, section 2"
-    },
-    {
-      "id": "separator",
-      "step": "3",
-      "label": "Condenser & Separator",
-      "group": "Separation",
-      "shape": "rounded",
-      "order": 1,
-      "ports": ["inlet", "gas_out", "recycle_out"],
-      "source": "Synthetic demo, section 3"
-    },
-    {
-      "id": "gc",
-      "step": "4",
-      "label": "Online GC Analyzer",
-      "group": "Analysis",
-      "shape": "box",
-      "milestone": "Composition Data",
-      "order": 1,
-      "ports": ["sample_in"],
-      "source": "Synthetic demo, section 4"
-    }
+    {"id": "prep", "label": "Precursor Preparation", "group": "Stage 1", "shape": "capsule", "order": 1, "source": "Synthetic demo, step 1"},
+    {"id": "synth", "label": "Catalyst Synthesis", "group": "Stage 1", "shape": "rounded", "order": 2, "source": "Synthetic demo, step 2"},
+    {"id": "eval", "label": "Activity & Stability Test", "group": "Stage 2", "shape": "box", "order": 1, "source": "Synthetic demo, step 3"},
+    {"id": "check", "label": "Target Met?", "group": "Stage 3", "shape": "diamond", "order": 1, "source": "Synthetic demo, step 4"}
   ],
   "edges": [
-    {
-      "from": "feed",
-      "to": "reactor",
-      "from_port": "out_gas",
-      "to_port": "inlet",
-      "kind": "material",
-      "label": "Syngas",
-      "source": "Synthetic demo, step 1"
-    },
-    {
-      "from": "controller",
-      "to": "reactor",
-      "from_port": "power_out",
-      "to_port": "heater",
-      "kind": "control",
-      "label": "Heater power",
-      "source": "Synthetic demo, step 2"
-    },
-    {
-      "from": "reactor",
-      "to": "separator",
-      "from_port": "outlet",
-      "to_port": "inlet",
-      "kind": "material",
-      "label": "Effluent",
-      "source": "Synthetic demo, step 3"
-    },
-    {
-      "from": "separator",
-      "to": "feed",
-      "from_port": "recycle_out",
-      "to_port": "in_recycle",
-      "kind": "recycle",
-      "label": "Unreacted gas",
-      "source": "Synthetic demo, step 3b"
-    },
-    {
-      "from": "separator",
-      "to": "gc",
-      "from_port": "gas_out",
-      "to_port": "sample_in",
-      "kind": "data",
-      "label": "Gas sample",
-      "source": "Synthetic demo, step 4"
-    }
+    {"from": "prep", "to": "synth", "kind": "material", "label": "Slurry", "source": "Synthetic demo, steps 1-2"},
+    {"from": "synth", "to": "eval", "kind": "sequence", "label": "Catalyst batch", "source": "Synthetic demo, steps 2-3"},
+    {"from": "eval", "to": "check", "kind": "data", "label": "Conversion metrics", "source": "Synthetic demo, steps 3-4"},
+    {"from": "check", "to": "prep", "kind": "recycle", "label": "Refine recipe", "source": "Synthetic demo, step 4b"}
   ],
-  "uncertainties": [
-    "Synthetic demo: exact tubing inner diameter not specified."
-  ]
+  "uncertainties": ["Synthetic demo: calcination ramp rate unspecified."]
 }
