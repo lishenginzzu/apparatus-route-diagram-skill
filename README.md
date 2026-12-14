@@ -1,9 +1,0 @@
-# Evidence-Linked Apparatus & Technical Route Interface
-
-Provide a UTF-8 JSON object with `title`, `nodes`, and `edges` (optional `uncertainties`). Each node requires a unique `id`, visible `label`, and `source` locator (e.g., `paper.pdf p.4, Fig.2B` or `methods.txt L12`), with optional `group`, `shape` (`rounded`, `box`, `diamond`, `capsule`), and `order`. Each edge requires `from`, `to`, `kind`, and `source`, with optional `label` and `uncertain` (`true`/`false`). Supported `kind` values (color + line-style double-encoded): `material`, `energy`, `signal`, `control`, `data`, `optical`, `electrical`, `physical`, `recycle`, `waste`, `sequence`, `dependency`, `branch`, `association`, `activation`, and `inhibition`. Use `association` or `physical` when no directional evidence exists.
-
-Run `python /skills/weekly-skill/diagram.py model.json output-dir` (Python 3.10+ and Matplotlib 3.8+, with built-in pure-SVG fallback). It writes `figure-model.json`, editable `figure.svg` (`svg.fonttype = 'none'` with semantic object IDs), `figure.pdf`, `figure.png`, and `figure-audit.json` (sources, positions, uncertainties, and export status). Layout is recomputed from the current nodes and edges on every run. For a source change, update the JSON copy, rerun into a separate directory, and inspect the new PNG.
-
-The script does not judge scientific validity, resolve contradictory literature, perform statistical fitting, or infer case-specific `result.json` schemas. Read the supplied case first, inspect source figures, and write `result.json` using its exact original keys. For apparatus geometry or localized edits of an existing native diagram, author or edit SVG objects directly while preserving untouched elements.
-
-`example.json` is a synthetic demonstration, not a benchmark answer. Test with `python diagram.py example.json demo-out`.
