@@ -53,7 +53,36 @@
 </g>
 ```
 
-### 5. 局部微尺度放大插窗（Zoom Inset）
+### 5. 光学 / 激光光路模块（光源 + 透镜/分束镜 + 探测器）
+```xml
+<g id="unit_optics">
+  <rect x="120" y="250" width="110" height="46" rx="6" fill="#FFF7ED" stroke="#D95F02" stroke-width="2"/>
+  <text x="175" y="278" text-anchor="middle" font-size="12.5" font-weight="600" fill="#9A3412">Laser Source</text>
+  <ellipse cx="320" cy="273" rx="10" ry="34" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8"/>
+  <text x="320" y="324" text-anchor="middle" font-size="11.5" fill="#334155">Lens L1</text>
+  <rect x="405" y="251" width="44" height="44" fill="#F8FAFC" stroke="#475569" stroke-width="1.6"/>
+  <line x1="405" y1="295" x2="449" y2="251" stroke="#475569" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="427" y="314" text-anchor="middle" font-size="11.5" fill="#334155">BS</text>
+  <rect x="520" y="250" width="106" height="46" rx="6" fill="#F1F5F9" stroke="#475569" stroke-width="2"/>
+  <text x="573" y="278" text-anchor="middle" font-size="12.5" fill="#0F172A">Detector</text>
+</g>
+```
+
+### 6. 电化学 / 生物反应池（三电极或培养腔）
+```xml
+<g id="unit_echem_cell">
+  <rect x="420" y="220" width="160" height="145" rx="12" fill="#ECFEFF" stroke="#0891B2" stroke-width="2"/>
+  <line x1="462" y1="196" x2="462" y2="322" stroke="#1E293B" stroke-width="4"/>
+  <line x1="500" y1="196" x2="500" y2="322" stroke="#0F766E" stroke-width="4"/>
+  <line x1="538" y1="196" x2="538" y2="322" stroke="#B45309" stroke-width="4"/>
+  <text x="462" y="188" text-anchor="middle" font-size="11" fill="#1E293B">WE</text>
+  <text x="500" y="188" text-anchor="middle" font-size="11" fill="#0F766E">RE</text>
+  <text x="538" y="188" text-anchor="middle" font-size="11" fill="#B45309">CE</text>
+  <text x="500" y="352" text-anchor="middle" font-size="12.5" font-weight="600" fill="#155E75">Reaction Cell</text>
+</g>
+```
+
+### 7. 局部微尺度放大插窗（Zoom Inset）
 使用虚线连接框（`stroke="#475569" stroke-dasharray="5 4"`）将核心反应区或电极界面引出至空白处的独立 `<g id="layer-insets">` 详图框，清晰展示微通道、膜层或催化界面。
 
 ---

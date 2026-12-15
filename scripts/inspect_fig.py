@@ -88,13 +88,26 @@ def _find_cjk_fonts() -> list[str]:
     return sorted(found)
 
 
+def _recommend_cjk_font(fonts: list[str]) -> str | None:
+    if not fonts:
+        return None
+    prefs = ("noto sans cjk sc", "noto sans cjk jp", "wenquanyi micro hei", "wenquanyi zen hei", "source han sans", "microsoft yahei", "dengxian", "simhei", "ar pl uming")
+    for p in prefs:
+        for f in fonts:
+            if p in f.lower():
+                return f
+    return fonts[0]
+
+
 def cmd_env(_: argparse.Namespace) -> int:
+    cjk = _find_cjk_fonts()
     report = {
         "command": "env",
         "python": sys.version.split()[0],
         "libs": {m: _probe_lib(m) for m in ("matplotlib", "pymupdf", "PIL", "cairosvg", "lxml", "pdfplumber")},
         "cli": {t: bool(shutil.which(t)) for t in ("pdftotext", "pdftoppm", "rsvg-convert", "inkscape", "fc-list")},
-        "cjk_fonts": _find_cjk_fonts(),
+        "recommended_cjk_font": _recommend_cjk_font(cjk),
+        "cjk_fonts": cjk,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
@@ -235,6 +248,20 @@ def _audit_svg(svg_path: Path, mode: str) -> tuple[dict[str, Any], list[str], li
     if box_overflows:
         issues.append(f"box_overflows: {len(box_overflows)}")
 
+    # Static SVG text-to-text overlap check (works even without pymupdf)
+    svg_text_overlaps: list[dict[str, Any]] = []
+    for i in range(len(text_boxes)):
+        a = text_boxes[i]
+        for j in range(i + 1, len(text_boxes)):
+            b = text_boxes[j]
+            ix, iy = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+            if ix > 4.0 and iy > 3.0:
+                area = min(max(1.0, (a[2] - a[0]) * (a[3] - a[1])), max(1.0, (b[2] - b[0]) * (b[3] - b[1])))
+                if (ix * iy) / area > 0.12:
+                    svg_text_overlaps.append({"a": a[4][:32], "b": b[4][:32]})
+    if svg_text_overlaps:
+        issues.append(f"svg_text_overlaps: {len(svg_text_overlaps)}")
+
     # Edge/line vs text collision check
     line_hits: list[dict[str, Any]] = []
     for el in root.iter():
@@ -273,6 +300,7 @@ def _audit_svg(svg_path: Path, mode: str) -> tuple[dict[str, Any], list[str], li
         "editable_text_count": len(texts),
         "broken_refs": broken_refs[:10],
         "box_overflows": box_overflows[:10],
+        "svg_text_overlaps": svg_text_overlaps[:10],
         "line_text_hits": line_hits[:10],
         "step_numbers": step_nums,
         "step_gaps": step_gaps,
@@ -476,10 +504,14 @@ def cmd_verify(args: argparse.Namespace) -> int:
         issues.append(f"missing_contract_keys: {missing}")
     out_dir = Path(args.out_dir) if args.out_dir else res_p.parent
     files = sorted(p.name for p in out_dir.iterdir() if p.is_file()) if out_dir.is_dir() else []
+    empty_files = sorted(p.name for p in out_dir.iterdir() if p.is_file() and p.stat().st_size == 0) if out_dir.is_dir() else []
+    if empty_files:
+        issues.append(f"empty_output_files: {empty_files}")
     print(json.dumps({
         "command": "verify",
         "missing_contract_keys": missing,
         "output_files": files,
+        "empty_files": empty_files,
         "warnings": warnings_list,
         "issues": issues,
         "valid": len(issues) == 0,
